@@ -1,0 +1,5 @@
+numpy>=1.24
+torch>=2.0
+matplotlib>=3.7
+streamlit>=1.40
+pillow>=10

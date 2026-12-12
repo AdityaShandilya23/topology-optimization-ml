@@ -1,0 +1,273 @@
+{
+  "model_architecture": "U-Net++",
+  "model_checkpoint": "best_unet.pt",
+  "case_count": 90600,
+  "shards_processed": 453,
+  "physical_compliance_requested": true,
+  "physical_compliance_evaluated": true,
+  "compliance_definition": "C = F^T u; solve K(rho)u = F with the dataset FEniCS mesh, support, load and SIMP exponent",
+  "reference_compliance_source": "re-solved from saved actual density in compliance mode",
+  "archive_final_objective_note": "The stored objective is on the same full-compliance scale as F^T u, but was logged before the final density update; retained as a diagnostic only.",
+  "density_threshold_for_binary_metrics": 0.5,
+  "dataset_seed_verified": true,
+  "dataset_seed": 42,
+  "wall_time_seconds": 2747.912955021,
+  "aggregate_cases_per_second": 32.97047667920312,
+  "system": {
+    "logical_cpus": 12,
+    "physical_memory_gb": 7.4304351806640625,
+    "available_memory_gb": 5.996623992919922,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.17",
+    "python_version": "3.8.20",
+    "torch_version": "2.4.1+cpu",
+    "inference_device": "cpu",
+    "selected_workers": 6,
+    "threads_per_worker": 1,
+    "max_auto_workers": 6,
+    "reserved_cpus": 2,
+    "reserved_memory_gb": 1.25
+  },
+  "metrics": {
+    "mse": {
+      "count": 90600,
+      "mean": 0.005036950356726676,
+      "median": 0.0022677709348499775,
+      "p90": 0.010887977853417403,
+      "p95": 0.01823985436931254,
+      "p99": 0.045445550642907395,
+      "min": 4.102849970877287e-08,
+      "max": 0.2583400309085846
+    },
+    "mae": {
+      "count": 90600,
+      "mean": 0.02336519116574347,
+      "median": 0.019383752718567848,
+      "p90": 0.0374310176819563,
+      "p95": 0.049332256242632884,
+      "p99": 0.08692630283534522,
+      "min": 0.000153374916408211,
+      "max": 0.320812851190567
+    },
+    "rmse": {
+      "count": 90600,
+      "mean": 0.05949338852552465,
+      "median": 0.04762111855233231,
+      "p90": 0.10434547355357905,
+      "p95": 0.13505500493325012,
+      "p99": 0.21317962036991747,
+      "min": 0.0002025549301023623,
+      "max": 0.5082716113541899
+    },
+    "psnr_db": {
+      "count": 90600,
+      "mean": 26.340870211416533,
+      "median": 26.444008162157246,
+      "p90": 30.407138222038533,
+      "p95": 31.318772032746352,
+      "p99": 69.10516229563238,
+      "min": 5.8780829279811915,
+      "max": 73.86914363611055
+    },
+    "binary_iou": {
+      "count": 90600,
+      "mean": 0.9595922957008224,
+      "median": 0.9702356927874767,
+      "p90": 0.9867092215999543,
+      "p95": 0.9893123031300547,
+      "p99": 1.0,
+      "min": 0.3206268530283778,
+      "max": 1.0
+    },
+    "binary_dice": {
+      "count": 90600,
+      "mean": 0.9789718765976815,
+      "median": 0.9848930220270027,
+      "p90": 0.9933101541707524,
+      "p95": 0.9946274414262954,
+      "p99": 1.0,
+      "min": 0.48556767158434894,
+      "max": 1.0
+    },
+    "binary_accuracy": {
+      "count": 90600,
+      "mean": 0.9818995827814568,
+      "median": 0.9868,
+      "p90": 0.994,
+      "p95": 0.9952,
+      "p99": 1.0,
+      "min": 0.6792,
+      "max": 1.0
+    },
+    "binary_precision": {
+      "count": 90600,
+      "mean": 0.9769029549970848,
+      "median": 0.9829419391876815,
+      "p90": 0.9931506849315068,
+      "p95": 0.9949258391881343,
+      "p99": 1.0,
+      "min": 0.48525641025641025,
+      "max": 1.0
+    },
+    "binary_recall": {
+      "count": 90600,
+      "mean": 0.9810815643540692,
+      "median": 0.9868035190615836,
+      "p90": 0.9947507621297035,
+      "p95": 0.9962121212121212,
+      "p99": 1.0,
+      "min": 0.4858793324775353,
+      "max": 1.0
+    },
+    "volume_fraction_error_vs_reference": {
+      "count": 90600,
+      "mean": 0.0009253942464063536,
+      "median": 0.0007416605949401855,
+      "p90": 0.0037936776876449597,
+      "p95": 0.005060403048992161,
+      "p99": 0.008528829514980315,
+      "min": -0.029836595058441162,
+      "max": 0.02981388568878174
+    },
+    "volume_fraction_abs_error_vs_reference": {
+      "count": 90600,
+      "mean": 0.0019231386490181092,
+      "median": 0.0014326274394989014,
+      "p90": 0.004089933633804322,
+      "p95": 0.00535990595817566,
+      "p99": 0.008941444158554045,
+      "min": 0.0,
+      "max": 0.029836595058441162
+    },
+    "volume_fraction_error_vs_target": {
+      "count": 90600,
+      "mean": -0.00788480091088469,
+      "median": 0.0007416009902954102,
+      "p90": 0.003793841600418091,
+      "p95": 0.005060032010078431,
+      "p99": 0.00852877557277679,
+      "min": -0.5986603100318462,
+      "max": 0.029813706874847412
+    },
+    "volume_fraction_abs_error_vs_target": {
+      "count": 90600,
+      "mean": 0.01072587520127605,
+      "median": 0.0015048831701278687,
+      "p90": 0.004462867975234987,
+      "p95": 0.006344109773635866,
+      "p99": 0.44635099158738667,
+      "min": 5.960464477539063e-08,
+      "max": 0.5986603100318462
+    },
+    "reference_compliance": {
+      "count": 90600,
+      "mean": 49131.487930111674,
+      "median": 33572.455849121514,
+      "p90": 120676.6844116319,
+      "p95": 146219.4147686106,
+      "p99": 198060.8935113952,
+      "min": 0.0,
+      "max": 292964.7514966449
+    },
+    "predicted_compliance": {
+      "count": 90600,
+      "mean": 49487.59797638674,
+      "median": 33045.32476763502,
+      "p90": 118868.69622706647,
+      "p95": 144648.99972666003,
+      "p99": 199412.3459398086,
+      "min": 0.0,
+      "max": 12097217.864635011
+    },
+    "compliance_absolute_error": {
+      "count": 90600,
+      "mean": 2863.9933043230076,
+      "median": 639.2590952368737,
+      "p90": 3860.575851274834,
+      "p95": 5997.882922644519,
+      "p99": 14102.173551684502,
+      "min": 0.0,
+      "max": 11935458.303286353
+    },
+    "compliance_relative_error_percent": {
+      "count": 88828,
+      "mean": 4.377686483574071,
+      "median": 2.0567010921080904,
+      "p90": 5.112316884423318,
+      "p95": 6.52631631073491,
+      "p99": 21.152810233892943,
+      "min": 4.7629168858373215e-05,
+      "max": 7688.226327120988
+    },
+    "archive_objective_gap_percent": {
+      "count": 88828,
+      "mean": 0.5370782813277465,
+      "median": 0.4866989999601873,
+      "p90": 0.87254652674284,
+      "p95": 1.0091887006961484,
+      "p99": 1.2911846763385806,
+      "min": 0.02742058714252771,
+      "max": 2.3312367787437984
+    },
+    "inference_seconds": {
+      "count": 90600,
+      "mean": 0.07013118206880788,
+      "median": 0.0698194597500077,
+      "p90": 0.07633218624999927,
+      "p95": 0.07855887825000707,
+      "p99": 0.08858391043749947,
+      "min": 0.040508209124993755,
+      "max": 0.18752047699999963
+    },
+    "compliance_seconds": {
+      "count": 90600,
+      "mean": 0.10696548061973422,
+      "median": 0.10688532300002862,
+      "p90": 0.1262678732000495,
+      "p95": 0.13127821350030902,
+      "p99": 0.14947397525993208,
+      "min": 0.06255486500003826,
+      "max": 0.44798621500000024
+    },
+    "speedup_simp_over_inference": {
+      "count": 90600,
+      "mean": 1626.5172032691216,
+      "median": 1203.813171601715,
+      "p90": 3628.8981608845374,
+      "p95": 3811.945561003242,
+      "p99": 4179.449022473705,
+      "min": 15.710440755595815,
+      "max": 7194.96099317961
+    },
+    "compliance_signed_error": {
+      "count": 90600,
+      "mean": 356.1100462750573,
+      "median": -514.4407051013004,
+      "p90": 0.0,
+      "p95": 451.2162955374471,
+      "p99": 9219.903847809053,
+      "min": -32976.67213232862,
+      "max": 11935458.303286353
+    }
+  },
+  "cases_with_compliance": 90600,
+  "cases_with_relative_compliance_error": 88828,
+  "cases_with_zero_reference_compliance": 1772,
+  "cases_with_fem_errors": 0,
+  "files": {
+    "per_case_metrics": "per_case_metrics.csv",
+    "metrics_plot": "metrics_summary.png",
+    "topology_diagram": "topology_case_comparison.png",
+    "compliance_plot": "compliance_comparison.png",
+    "worst_compliance_topology_diagram": "topology_case_worst_compliance.png"
+  },
+  "representative_diagram_case_id": 52188,
+  "worst_relative_compliance_case_id": 77717,
+  "worst_relative_compliance_case": {
+    "case_id": 77717,
+    "relative_error_percent": 7688.226327120988,
+    "reference_compliance": 55442.46849401355,
+    "predicted_compliance": 4317984.927656523,
+    "mse": 0.025617551058530807,
+    "binary_iou": 0.8386706948640483
+  }
+}

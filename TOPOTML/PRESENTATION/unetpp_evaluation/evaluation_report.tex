@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\title{SIMP Topology Prediction with H100 U-Net++}
+\author{Reproducible evaluation report}
+\date{2026-12-11}
+\begin{document}
+\maketitle
+\section{Summary}
+This report evaluates the saved seven-channel H100 U-Net++ checkpoint on the available two-dimensional SIMP topology cases. SIMP and material-distribution topology optimization follow established formulations [1,2]. The reference solver and its FEniCS/PETSc implementation follow the published topology-optimization and finite-element literature [3--6]. U-Net++ builds on encoder-decoder convolutional models [7,8]. Inference uses PyTorch [9]; numerical summaries and figures use NumPy and Matplotlib [10,11].
+
+\textbf{Model:} \texttt{best\_unet.pt}. \textbf{Cases:} 90,600. \textbf{Mode:} finite-element compliance. \textbf{System:} 12 logical CPUs, 6.0 GiB RAM available at launch, 6 worker processes x 1 Torch thread(s).
+
+\section{Metrics}
+Each density error is calculated over the full 100 by 50 continuous density map. Binary topology scores classify an element as solid when its density is at least 0.5. Compliance error compares finite-element compliance $C=F^T u$ for the predicted and saved densities under the same load, material metadata, support, and stiffness model. Compliance was recomputed for both the saved reference density and the predicted density by solving the linear-elastic problem. Signed compliance error is predicted minus reference; a positive value means the predicted density has higher compliance, and therefore lower stiffness, under the same load. Relative compliance summaries use the 88,828 cases with nonzero reference compliance; 1772 cases have zero reference compliance, so their relative percentage is undefined.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\linewidth}rrrr}
+\toprule
+Metric & Mean & Median & P90 & P99 \\
+\midrule
+Density MSE & 0.005037 & 0.0022678 & 0.010888 & 0.045446 \\
+Density MAE & 0.023365 & 0.019384 & 0.037431 & 0.086926 \\
+Density RMSE & 0.059493 & 0.047621 & 0.10435 & 0.21318 \\
+Density PSNR & 26.341 dB & 26.444 dB & 30.407 dB & 69.105 dB \\
+Binary IoU (threshold 0.5) & 0.95959 & 0.97024 & 0.98671 & 1 \\
+Binary Dice (threshold 0.5) & 0.97897 & 0.98489 & 0.99331 & 1 \\
+Absolute volume-fraction error vs reference & 0.0019231 & 0.0014326 & 0.0040899 & 0.0089414 \\
+Absolute volume-fraction error vs target & 0.010726 & 0.0015049 & 0.0044629 & 0.44635 \\
+Case-wise SIMP / inference speedup & 1626.5$\times$ & 1203.8$\times$ & 3628.9$\times$ & 4179.4$\times$ \\
+Batch-amortized inference time & 0.070131 s/case & 0.069819 s/case & 0.076332 s/case & 0.088584 s/case \\
+Reference compliance & 49131 & 33572 & 1.2068e+05 & 1.9806e+05 \\
+Predicted compliance & 49488 & 33045 & 1.1887e+05 & 1.9941e+05 \\
+Signed compliance error (predicted - reference) & 356.11 & -514.44 & 0 & 9219.9 \\
+Absolute compliance error & 2864 & 639.26 & 3860.6 & 14102 \\
+Absolute relative compliance error & 4.3777\% & 2.0567\% & 5.1123\% & 21.153\% \\
+Archive objective gap & 0.53708\% & 0.4867\% & 0.87255\% & 1.2912\% \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+Evaluation wall time: 2747.9 s; throughput: 32.97 cases/s; finite-element solver errors: 0; cases with compliance: 90600.
+
+\section{Distributions}
+\includegraphics[width=0.98\linewidth]{metrics_summary.png}
+
+\section{Physical compliance comparison}
+\includegraphics[width=\linewidth]{compliance_comparison.png}
+
+The scatter includes 88,828 positive finite reference/predicted pairs. The relative-error histogram displays P1-P99; full statistics remain in the CSV and summary.
+
+\section{Reference and predicted topology}
+The figure shows the actual SIMP density, U-Net++ density prediction, thresholded solid/void agreement (red indicates actual-only solid; blue predicted-only solid), and absolute density error. It is the case nearest the median case error among the evaluated cases.
+
+\includegraphics[width=0.82\linewidth]{topology_case_comparison.png}
+
+\clearpage
+\section{Largest relative compliance-error case}
+Case 77717 has an absolute relative compliance error of 7,688.2\%. Its recomputed reference compliance is 55,442.47, versus 4,317,984.93 for the predicted density. Its density MSE is 0.02562 and binary IoU is 0.839. The comparison shows missing or weakened material near the loaded right edge, consistent with the much higher compliance of the predicted design. This illustrates why pixelwise topology scores alone do not establish mechanical equivalence.
+
+\includegraphics[width=0.82\linewidth]{topology_case_worst_compliance.png}
+
+
+\section{Interpretation and limits}
+The available archive contains 90,600 cases from 453 NPZ shards. The complete archive is evaluated descriptively and may overlap the training, validation, or test split; these values are not an independent held-out test score. Speedup divides each case's stored SIMP runtime by measured CPU inference time amortized over its batch. The timings were recorded under different conditions, so this ratio is indicative and is not a controlled same-hardware performance benchmark. The H100 training history is separate from the evaluation metrics in this report.
+
+\section{Reproducibility}
+Run \url{evaluate_unetpp_compliance.py} with \url{--prediction-only} on Windows for density and topology results. Full physical compliance requires legacy FEniCS/DOLFIN on Linux or WSL and a verified dataset seed. Per-case metrics are in \url{per_case_metrics.csv}; the repository also includes a compressed copy, \url{per_case_metrics.csv.gz}. Aggregate values and machine information are in \url{summary.json}. The complete citations are provided in \url{references.bib}.
+
+\clearpage
+{\small
+\begin{thebibliography}{11}
+\bibitem{bendsøe1989} M. P. Bendsøe, ``Optimal Shape Design as a Material Distribution Problem,'' \emph{Structural Optimization}, vol. 1, pp. 193--202, 1989.
+\bibitem{sigmund2001} O. Sigmund, ``A 99 Line Topology Optimization Code Written in MATLAB,'' \emph{Structural and Multidisciplinary Optimization}, vol. 21, pp. 120--127, 2001.
+\bibitem{gupta2020} A. Gupta, R. Chowdhury, A. Chakrabarti, and T. Rabczuk, ``A 55-Line Code for Large-Scale Parallel Topology Optimization in 2D and 3D,'' arXiv:2012.08208, 2020.
+\bibitem{alnaes2015} M. S. Alnæs et al., ``The FEniCS Project Version 1.5,'' \emph{Archive of Numerical Software}, vol. 3, no. 100, pp. 9--23, 2015.
+\bibitem{logg2012} A. Logg, K.-A. Mardal, and G. N. Wells, eds., \emph{Automated Solution of Differential Equations by the Finite Element Method}, Springer, 2012.
+\bibitem{balay2024} S. Balay et al., \emph{PETSc/TAO Users Manual}, Argonne National Laboratory, 2024.
+\bibitem{ronneberger2015} O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional Networks for Biomedical Image Segmentation,'' 2015.
+\bibitem{zhou2018} Z. Zhou et al., ``UNet++: A Nested U-Net Architecture for Medical Image Segmentation,'' 2018.
+\bibitem{paszke2019} A. Paszke et al., ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' 2019.
+\bibitem{harris2020} C. R. Harris et al., ``Array Programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{hunter2007} J. D. Hunter, ``Matplotlib: A 2D Graphics Environment,'' 2007.
+\end{thebibliography}
+}
+\end{document}
